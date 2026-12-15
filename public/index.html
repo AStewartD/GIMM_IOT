@@ -1,15 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
 
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Who walks the trail?</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Nunito:wght@400;700&display=swap"
-    rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 </head>
 
 <body>
@@ -29,7 +20,7 @@
     <section class="tiles" aria-label="Totals">
       <div class="tile"><b id="total">–</b><span>readings collected</span></div>
       <div class="tile"><b id="seen">–</b><span>animal sightings</span></div>
-      <div class="tile"><b id="last">–</b><span>last sighting</span></div>
+      <div class="tile"><b id="last" style="font-size:clamp(.9rem,3.2vw,1.2rem)">–</b><span>last sighting</span></div>
       <img class="fairy" src="img/fairy.png" alt="">
     </section>
     <p id="note" role="status"></p>
@@ -52,6 +43,8 @@
           <label>Plot <select id="metric">
               <option value="distance_cm">Distance from sensor (cm)</option>
               <option value="light_level">Light level</option>
+              <option value="temp">Temperature (°C)</option>
+              <option value="humidity">Humidity (%)</option>
             </select></label>
         </div>
         <div class="box"><canvas id="line" role="img" aria-label="Line chart of the latest 100 readings"></canvas></div>
@@ -61,8 +54,10 @@
   <footer>
     <img class="meadow" src="img/meadow.png" alt="">
     <div class="row">
-      <img src="img/tree.png" alt=""><img src="img/fox.png" alt=""><img src="img/mushrooms.png" alt="">
-      <img src="img/hermit.png" alt=""><img src="img/botanicals.png" alt=""><img src="img/ravens.png" alt="">
+      <img src="img/tree.png" alt="" style="height:190px"><img src="img/fox.png" alt="" style="height:140px"><img
+        src="img/mushrooms.png" alt="" style="height:70px">
+      <img src="img/hermit.png" alt="" style="height:150px"><img src="img/botanicals.png" alt=""
+        style="height:120px"><img src="img/ravens.png" alt="" style="height:110px">
     </div>
   </footer>
   <script>
@@ -74,7 +69,7 @@
 
     async function loadSummary() {
       const s = await getJson('/api/summary');
-      const rows = s.by_scenario.map(r => ({ ...r, readings: +r.readings, detections: +r.detections }));
+      const rows = s.by_time.map(r => ({ ...r, readings: +r.readings, detections: +r.detections }));
       const total = rows.reduce((a, r) => a + r.readings, 0);
       const seen = rows.reduce((a, r) => a + r.detections, 0);
       $('total').textContent = total.toLocaleString();
@@ -83,8 +78,8 @@
       const opts = { maintainAspectRatio: false };
       new Chart($('bar'), {
         type: 'bar', data: {
-          labels: rows.map(r => r.name),
-          datasets: [{ label: 'Sightings', data: rows.map(r => r.detections), backgroundColor: ['#e2b24f', '#c8742c', '#7a5c8f', '#2f4a6a'], borderRadius: 8 }]
+          labels: rows.map(r => r.time_of_day),
+          datasets: [{ label: 'Sightings', data: rows.map(r => r.detections), backgroundColor: rows.map(r => ({ morning: '#e2b24f', afternoon: '#c8742c', evening: '#7a5c8f', night: '#2f4a6a' }[r.time_of_day])), borderRadius: 8 }]
         },
         options: { ...opts, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
       });
@@ -95,20 +90,20 @@
         },
         options: { ...opts, plugins: { legend: { position: 'bottom' } } }
       });
-      $('scenario').innerHTML = rows.map(r => `<option value="${r.id}">${r.name}</option>`).join('');
-      if (!total) $('note').textContent = 'No readings yet. Power up the trail sensor and they will appear here.';
+      $('scenario').innerHTML = rows.map(r => `<option>${r.time_of_day}</option>`).join('');
+      if (!total) { $('note').textContent = 'No readings yet. Power up the trail sensor and they will appear here.'; return; }
       loadLine();
     }
 
     async function loadLine() {
       const metric = $('metric').value;
-      const data = await getJson(`/api/readings?scenario_id=${$('scenario').value}&limit=100`);
+      const data = await getJson(`/api/readings?time_of_day=${$('scenario').value}&limit=100`);
       if (lineChart) lineChart.destroy();
       lineChart = new Chart($('line'), {
         type: 'line', data: {
-          labels: data.map(d => new Date(d.created_at).toLocaleTimeString()),
+          labels: data.map(d => new Date(d.recorded_at).toLocaleTimeString()),
           datasets: [{
-            label: metric === 'distance_cm' ? 'Distance (cm)' : 'Light level', data: data.map(d => +d[metric]),
+            label: { distance_cm: 'Distance (cm)', light_level: 'Light level', temp: 'Temperature (°C)', humidity: 'Humidity (%)' }[metric], data: data.map(d => +d[metric]),
             borderColor: '#4f7a4a', backgroundColor: 'rgba(79,122,74,.2)', fill: true, tension: .3, pointRadius: 0
           }]
         },

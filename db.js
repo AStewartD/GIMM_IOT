@@ -8,4 +8,5 @@ module.exports = mysql.createPool({
   database: process.env.DB_NAME,
   ssl: process.env.DB_SSL === 'true' ? { rejectUnauthorized: false } : undefined,
   connectionLimit: 5,
+  timezone: 'Z',   // recorded_at is stored in UTC
 });
