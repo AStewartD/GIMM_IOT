@@ -1,6 +1,14 @@
 <!DOCTYPE html>
 <html lang="en">
-
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Who walks the trail?</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Nunito:wght@400;700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 </head>
 
 <body>
@@ -20,7 +28,7 @@
     <section class="tiles" aria-label="Totals">
       <div class="tile"><b id="total">–</b><span>readings collected</span></div>
       <div class="tile"><b id="seen">–</b><span>animal sightings</span></div>
-      <div class="tile"><b id="last" style="font-size:clamp(.9rem,3.2vw,1.2rem)">–</b><span>last sighting</span></div>
+      <div class="tile"><b id="last">–</b><span>last sighting</span></div>
       <img class="fairy" src="img/fairy.png" alt="">
     </section>
     <p id="note" role="status"></p>
@@ -54,10 +62,8 @@
   <footer>
     <img class="meadow" src="img/meadow.png" alt="">
     <div class="row">
-      <img src="img/tree.png" alt="" style="height:190px"><img src="img/fox.png" alt="" style="height:140px"><img
-        src="img/mushrooms.png" alt="" style="height:70px">
-      <img src="img/hermit.png" alt="" style="height:150px"><img src="img/botanicals.png" alt=""
-        style="height:120px"><img src="img/ravens.png" alt="" style="height:110px">
+      <img src="img/tree.png" alt=""><img src="img/fox.png" alt=""><img src="img/mushrooms.png" alt="">
+      <img src="img/hermit.png" alt=""><img src="img/botanicals.png" alt=""><img src="img/ravens.png" alt="">
     </div>
   </footer>
   <script>
